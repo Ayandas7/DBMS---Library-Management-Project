@@ -11,6 +11,16 @@ from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
 
+# CORS configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://127.0.0.1:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
 # Database connection
 db = pymysql.connect(
     host="mysql",
@@ -26,14 +36,6 @@ ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
 
-# CORS configuration
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://127.0.0.1:5173"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 
 # Pydantic models
@@ -79,7 +81,7 @@ def get_user(db, id: int):
 
     try:
         cursor.execute(
-            "SELECT id, password AS hashed_password FROM users WHERE id = %s",
+            "SELECT USER_ID, PASSWORD AS hashed_password FROM USERS WHERE USER_ID = %s",
             (id,)
         )
 
@@ -216,6 +218,34 @@ async def get_names(
 
     try:
         cursor.execute("SELECT * FROM Name")
+        data = cursor.fetchall()
+
+        return data
+
+    finally:
+        cursor.close()
+
+@app.get("/books")
+async def get_books():
+    cursor = db.cursor(pymysql.cursors.DictCursor)
+
+    try:
+        cursor.execute("""
+            SELECT
+                BOOKS.ISBN,
+                BOOKS.TITLE,
+                BOOKS.Genre,
+                BOOKS.Published_Year,
+                PUBLISHER.PUBLISHER_NAME,
+                AUTHOR.AUTHOR_NAME AS AUTHORNAME
+
+            FROM BOOKS, BOOK_AUTHOR, AUTHOR, PUBLISHER
+
+            WHERE BOOKS.ISBN = BOOK_AUTHOR.ISBN
+            AND AUTHOR.AUTHOR_ID = BOOK_AUTHOR.AUTHOR_ID
+            AND PUBLISHER.PUBLISHER_ID = BOOKS.PUBLISHER_ID;
+        """)
+
         data = cursor.fetchall()
 
         return data

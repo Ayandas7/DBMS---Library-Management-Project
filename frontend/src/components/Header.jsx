@@ -1,6 +1,7 @@
 
 import "../CSS/Header.css";
 import { Link } from "react-router-dom";
+import universityLogo from "../assets/UniversityLogo.png";
 import AccountMenu from "./AccountMenu";
 
 function Header() {
@@ -8,8 +9,13 @@ function Header() {
         <header className="header">
             <div className="header-container">
 
-                <Link className="logo" to="/" aria-label="Return to books">
-                    MyWebsite
+                <Link
+                    className="logo"
+                    to="/"
+                    aria-label="University of Development Alternative Library home"
+                >
+                    <img className="logo-image" src={universityLogo} alt="" />
+                    <span>University of Development Alternative Library</span>
                 </Link>
 
                 <AccountMenu />

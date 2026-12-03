@@ -28,6 +28,11 @@ function LibraryLoginPage() {
 
             const data = await response.json();
 
+            if (response.status === 401) {
+                setMessage("User doesn't exist or password is incorrect.");
+                return;
+            }
+
             if (!response.ok) {
                 throw new Error(data.detail || "Login failed");
             }
@@ -54,6 +59,8 @@ function LibraryLoginPage() {
                 <form className="library-login-form" onSubmit={handleLogin}>
                     <label htmlFor="library-username">Library ID</label>
                     <input
+                        id="library-username"
+                        name="username"
                         type="text"
                         placeholder="Username"
                         value={username}
@@ -65,6 +72,7 @@ function LibraryLoginPage() {
                     <label htmlFor="library-password">Password</label>
                     <input
                         id="library-password"
+                        name="password"
                         type="password"
                         placeholder="Password"
                         value={password}

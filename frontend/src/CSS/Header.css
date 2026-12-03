@@ -24,10 +24,22 @@
 }
 
 .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
     font-size: 24px;
-    font-weight: 700;
-    color: #075985;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #FFFFFF;
     text-decoration: none;
+}
+
+.logo-image {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    flex-shrink: 0;
 }
 
 @media (max-width: 600px) {
@@ -36,7 +48,13 @@
     }
 
     .logo {
-        font-size: 19px;
+        gap: 8px;
+        font-size: 16px;
+    }
+
+    .logo-image {
+        width: 44px;
+        height: 44px;
     }
 
 }
