@@ -81,7 +81,7 @@ def get_user(db, id: int):
 
     try:
         cursor.execute(
-            "SELECT USER_ID, PASSWORD AS hashed_password FROM USERS WHERE USER_ID = %s",
+            "SELECT USER_ID AS id, PASSWORD AS hashed_password FROM USERS WHERE USER_ID = %s",
             (id,)
         )
 
@@ -237,15 +237,74 @@ async def get_books():
                 BOOKS.Genre,
                 BOOKS.Published_Year,
                 PUBLISHER.PUBLISHER_NAME,
-                AUTHOR.AUTHOR_NAME AS AUTHORNAME
 
-            FROM BOOKS, BOOK_AUTHOR, AUTHOR, PUBLISHER
+                GROUP_CONCAT(
+                    DISTINCT AUTHOR.AUTHOR_NAME
+                    SEPARATOR ', '
+                ) AS AUTHORNAME,
 
-            WHERE BOOKS.ISBN = BOOK_AUTHOR.ISBN
-            AND AUTHOR.AUTHOR_ID = BOOK_AUTHOR.AUTHOR_ID
-            AND PUBLISHER.PUBLISHER_ID = BOOKS.PUBLISHER_ID;
+                (
+                    (SELECT COUNT(*)
+                    FROM BOOKS_STOCK BS
+                    WHERE BS.ISBN = BOOKS.ISBN)
+
+                    -
+
+                    (
+                    SELECT COUNT(*)
+                    FROM BOOKS_STOCK BS
+                    INNER JOIN `Transaction` T
+                        ON BS.BOOK_ID = T.BOOK_ID
+                    WHERE BS.ISBN = BOOKS.ISBN
+                    AND T.RETURN_DATE IS NULL
+                    )
+                ) AS AVAILABLE_COPIES,
+
+                (
+                    SELECT COUNT(T.TRANSACTION_ID)
+                    FROM BOOKS_STOCK BS
+                    LEFT JOIN `Transaction` T
+                        ON BS.BOOK_ID = T.BOOK_ID
+                    WHERE BS.ISBN = BOOKS.ISBN
+                ) AS POPULARITY
+
+            FROM BOOKS
+
+            JOIN BOOK_AUTHOR
+                ON BOOKS.ISBN = BOOK_AUTHOR.ISBN
+
+            JOIN AUTHOR
+                ON AUTHOR.AUTHOR_ID = BOOK_AUTHOR.AUTHOR_ID
+
+            JOIN PUBLISHER
+                ON PUBLISHER.PUBLISHER_ID = BOOKS.PUBLISHER_ID
+
+            JOIN BOOKS_STOCK
+                ON BOOKS_STOCK.ISBN = BOOKS.ISBN
+
+            GROUP BY
+                BOOKS.ISBN,
+                BOOKS.TITLE,
+                BOOKS.Genre,
+                BOOKS.Published_Year,
+                PUBLISHER.PUBLISHER_NAME;
         """)
 
+        data = cursor.fetchall()
+
+        return data
+
+    finally:
+        cursor.close()
+
+@app.get("/Borrow")
+async def borrow_books(
+    current_user: User = Depends(get_current_active_user)
+):
+    cursor = db.cursor(pymysql.cursors.DictCursor)
+
+    try:
+        cursor.execute("SELECT * FROM Name")
         data = cursor.fetchall()
 
         return data

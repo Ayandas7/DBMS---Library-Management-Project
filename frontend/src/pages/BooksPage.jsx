@@ -1,32 +1,72 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Header from "../components/Header";
 import "../CSS/Books.css";
 
-const books = [
-    { id: 1, title: "The Great Gatsby", author: "F. Scott Fitzgerald", category: "Fiction", year: 1925, available: 3, cover: "gatsby", initials: "GG" },
-    { id: 2, title: "A Brief History of Time", author: "Stephen Hawking", category: "Science", year: 1988, available: 1, cover: "time", initials: "BH" },
-    { id: 3, title: "To Kill a Mockingbird", author: "Harper Lee", category: "Fiction", year: 1960, available: 0, cover: "mockingbird", initials: "TK" },
-    { id: 4, title: "The Design of Everyday Things", author: "Don Norman", category: "Design", year: 1988, available: 4, cover: "design", initials: "DE" },
-    { id: 5, title: "Sapiens", author: "Yuval Noah Harari", category: "History", year: 2011, available: 2, cover: "sapiens", initials: "SA" },
-    { id: 6, title: "Clean Code", author: "Robert C. Martin", category: "Technology", year: 2008, available: 5, cover: "code", initials: "CC" },
-    { id: 7, title: "The Midnight Library", author: "Matt Haig", category: "Fiction", year: 2020, available: 2, cover: "midnight", initials: "ML" },
-    { id: 8, title: "The Selfish Gene", author: "Richard Dawkins", category: "Science", year: 1976, available: 0, cover: "gene", initials: "SG" },
-    { id: 9, title: "Thinking, Fast and Slow", author: "Daniel Kahneman", category: "Psychology", year: 2011, available: 3, cover: "thinking", initials: "TF" },
-];
-
 function BooksPage() {
     const [searchParams] = useSearchParams();
+    const [books, setBooks] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState("");
     const [query, setQuery] = useState(searchParams.get("q") || "");
     const [category, setCategory] = useState("All categories");
     const [availability, setAvailability] = useState("All");
+    const [sortOrder, setSortOrder] = useState("most-popular");
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        async function loadBooks() {
+            try {
+                const response = await fetch("http://localhost:8000/books", {
+                    signal: controller.signal,
+                });
+                if (!response.ok) {
+                    throw new Error(`Request failed (${response.status})`);
+                }
+
+                const data = await response.json();
+                if (!Array.isArray(data)) {
+                    throw new Error("The books response was not a list.");
+                }
+
+                setBooks(data.map((book) => {
+                    const popularity = Number(book.POPULARITY);
+
+                    return {
+                        id: book.ISBN,
+                        title: book.TITLE,
+                        author: Array.isArray(book.AUTHORNAME)
+                            ? book.AUTHORNAME.join(", ")
+                            : book.AUTHORNAME ?? "",
+                        category: book.Genre,
+                        year: book.Published_Year,
+                        available: Number(book.AVAILABLE_COPIES),
+                        popularity: Number.isFinite(popularity) ? popularity : 0,
+                        cover: "default",
+                    };
+                }));
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    setLoadError(error.message || "Unable to load books.");
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    setLoading(false);
+                }
+            }
+        }
+
+        loadBooks();
+        return () => controller.abort();
+    }, []);
 
     const categories = ["All categories", ...new Set(books.map((book) => book.category))];
 
     const filteredBooks = useMemo(() => {
         const normalizedQuery = query.trim().toLowerCase();
 
-        return books.filter((book) => {
+        const matchingBooks = books.filter((book) => {
             const matchesQuery =
                 !normalizedQuery ||
                 book.title.toLowerCase().includes(normalizedQuery) ||
@@ -40,7 +80,19 @@ function BooksPage() {
 
             return matchesQuery && matchesCategory && matchesAvailability;
         });
-    }, [query, category, availability]);
+
+        return matchingBooks.sort((first, second) => {
+            if (sortOrder === "title-asc") {
+                return first.title.localeCompare(second.title);
+            }
+            if (sortOrder === "title-desc") {
+                return second.title.localeCompare(first.title);
+            }
+            return sortOrder === "most-popular"
+                ? second.popularity - first.popularity
+                : first.popularity - second.popularity;
+        });
+    }, [books, query, category, availability, sortOrder]);
 
     return (
         <div className="books-page">
@@ -54,7 +106,11 @@ function BooksPage() {
                         <span>Catalogue</span>
                     </div>
                     <h1>Explore our books</h1>
-                    <p>{filteredBooks.length} title{filteredBooks.length === 1 ? "" : "s"} found</p>
+                    <p>
+                        {loading
+                            ? "Loading books..."
+                            : `${filteredBooks.length} title${filteredBooks.length === 1 ? "" : "s"} found`}
+                    </p>
                 </div>
 
                 <section className="books-toolbar" aria-label="Book filters">
@@ -87,14 +143,28 @@ function BooksPage() {
                             <option>Unavailable</option>
                         </select>
                     </label>
+
+                    <label className="books-select">
+                        <span className="visually-hidden">Sort books</span>
+                        <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
+                            <option value="most-popular">Most popular</option>
+                            <option value="least-popular">Least popular</option>
+                            <option value="title-asc">Title (A-Z)</option>
+                            <option value="title-desc">Title (Z-A)</option>
+                        </select>
+                    </label>
                 </section>
 
-                {filteredBooks.length > 0 ? (
+                {loadError ? (
+                    <section className="books-empty" role="alert">
+                        <h2>Books could not be loaded</h2>
+                        <p>{loadError}</p>
+                    </section>
+                ) : loading ? null : filteredBooks.length > 0 ? (
                     <section className="books-grid" aria-label="Library books">
                         {filteredBooks.map((book) => (
                             <article className="book-card" key={book.id}>
                                 <div className={`book-cover book-cover-${book.cover}`} aria-label={`${book.title} cover`}>
-                                    <span className="book-cover-mark">{book.initials}</span>
                                     <div className="book-cover-lines" aria-hidden="true">
                                         <span />
                                         <span />
