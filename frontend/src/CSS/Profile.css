@@ -34,6 +34,119 @@
     color: #52616a;
 }
 
+.borrowed-books {
+    margin-top: 20px;
+    padding: 24px;
+    border: 1px solid #e1e7e9;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(28, 63, 76, 0.06);
+}
+
+.borrowed-books h2 {
+    margin-bottom: 14px;
+    color: #1d2a33;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 22px;
+}
+
+.borrowed-books-filter {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.borrowed-books-filter button {
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid #b9c7cc;
+    border-radius: 5px;
+    background: #fff;
+    color: #52616a;
+    font: inherit;
+    cursor: pointer;
+}
+
+.borrowed-books-filter button.active {
+    border-color: #075985;
+    background: #075985;
+    color: #fff;
+}
+
+.borrowed-books-list {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.borrowed-book-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px;
+    border: 1px solid #edf1f2;
+    border-radius: 6px;
+}
+
+.borrowed-book-item h3 {
+    color: #26343d;
+    font-size: 16px;
+}
+
+.borrowed-book-item p {
+    margin-top: 5px;
+    color: #71808a;
+    font-size: 13px;
+}
+
+.book-return-button {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid #075985;
+    border-radius: 5px;
+    background: #fff;
+    color: #075985;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.book-return-button:hover:not(:disabled),
+.book-return-button:focus-visible:not(:disabled) {
+    background: #eef7fb;
+}
+
+.book-return-button:focus-visible {
+    outline: 2px solid #075985;
+    outline-offset: 2px;
+}
+
+.book-return-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.book-delete-button {
+    border-color: #a55b4a;
+    color: #a55b4a;
+}
+
+.book-delete-button:hover:not(:disabled),
+.book-delete-button:focus-visible:not(:disabled) {
+    background: #fff4f1;
+}
+
+.borrowed-books-feedback-error {
+    color: #a55b4a;
+}
+
+.borrowed-books-feedback-success {
+    color: #23825d;
+}
+
 @media (max-width: 600px) {
     .profile-main {
         width: min(100% - 32px, 720px);
@@ -42,5 +155,14 @@
 
     .profile-card {
         padding: 22px;
+    }
+
+    .borrowed-books {
+        padding: 20px;
+    }
+
+    .borrowed-book-item {
+        align-items: flex-start;
+        flex-direction: column;
     }
 }

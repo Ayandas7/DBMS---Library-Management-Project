@@ -340,6 +340,151 @@ async def verify_login(
     }
 
 
+@app.get("/users/me/borrowed-books")
+async def get_user_borrowed_books(
+    verified_user: dict = Depends(verify_login)
+):
+    current_user_id: int = verified_user["user_id"]
+    cursor = db.cursor(pymysql.cursors.DictCursor)
+
+    try:
+        cursor.execute("""
+            SELECT
+                UBB.Transaction_ID AS transaction_id,
+                UBB.BOOK_ID AS book_id,
+                BS.ISBN AS isbn,
+                B.TITLE AS book_title,
+                UBB.Borrowed_Date AS borrowed_date,
+                UBB.Return_by_date AS return_by_date,
+                UBB.Return_date AS return_date,
+                UBB.LATE_FEE AS late_fee
+            FROM USER_BORROWED_BOOKS UBB
+            JOIN BOOKS_STOCK BS
+                ON BS.BOOK_ID = UBB.BOOK_ID
+            JOIN BOOKS B
+                ON B.ISBN = BS.ISBN
+            WHERE UBB.USER_ID = %s
+            ORDER BY UBB.Borrowed_Date DESC, UBB.Transaction_ID DESC
+        """, (current_user_id,))
+
+        return cursor.fetchall()
+
+    finally:
+        cursor.close()
+
+
+@app.post("/transactions/{transaction_id}/return")
+async def return_borrowed_book(
+    transaction_id: int,
+    verified_user: dict = Depends(verify_login)
+):
+    current_user_id: int = verified_user["user_id"]
+    cursor = db.cursor()
+
+    try:
+        cursor.execute("""
+            UPDATE `Transaction`
+            SET Return_date = CURDATE()
+            WHERE Transaction_ID = %s
+                AND USER_ID = %s
+                AND Return_date IS NULL
+        """, (transaction_id, current_user_id))
+
+        if cursor.rowcount == 0:
+            raise HTTPException(404, "Active borrowed book not found.")
+
+        cursor.execute("""
+            SELECT Return_date
+            FROM `Transaction`
+            WHERE Transaction_ID = %s AND USER_ID = %s
+        """, (transaction_id, current_user_id))
+        return_date = cursor.fetchone()[0]
+        db.commit()
+
+        return {
+            "message": "Book returned successfully.",
+            "return_date": return_date,
+        }
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception as error:
+        db.rollback()
+        raise HTTPException(500, str(error))
+
+    finally:
+        cursor.close()
+
+
+@app.delete("/transactions/{transaction_id}")
+async def delete_returned_transaction(
+    transaction_id: int,
+    verified_user: dict = Depends(verify_login)
+):
+    current_user_id: int = verified_user["user_id"]
+    cursor = db.cursor()
+
+    try:
+        cursor.execute("""
+            DELETE FROM `Transaction`
+            WHERE Transaction_ID = %s
+                AND USER_ID = %s
+                AND Return_date IS NOT NULL
+        """, (transaction_id, current_user_id))
+
+        if cursor.rowcount == 0:
+            raise HTTPException(404, "Returned transaction not found.")
+
+        db.commit()
+        return {"message": "Returned transaction deleted successfully."}
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception as error:
+        db.rollback()
+        raise HTTPException(500, str(error))
+
+    finally:
+        cursor.close()
+
+
+@app.get("/onlyborrowedbooks")
+async def get_only_borrowed_books(
+    verified_user: dict = Depends(verify_login)
+):
+    current_user_id: int = verified_user["user_id"]
+    cursor = db.cursor(pymysql.cursors.DictCursor)
+
+    try:
+        cursor.execute("""
+            SELECT
+                UBB.Transaction_ID AS transaction_id,
+                UBB.BOOK_ID AS book_id,
+                BS.ISBN AS isbn,
+                B.TITLE AS book_title,
+                UBB.Borrowed_Date AS borrowed_date,
+                UBB.Return_by_date AS return_by_date,
+                UBB.Return_date AS return_date,
+                UBB.LATE_FEE AS late_fee
+            FROM USER_BORROWED_BOOKS UBB
+            JOIN BOOKS_STOCK BS
+                ON BS.BOOK_ID = UBB.BOOK_ID
+            JOIN BOOKS B
+                ON B.ISBN = BS.ISBN
+            WHERE UBB.USER_ID = %s AND UBB.Return_date IS NULL
+            ORDER BY UBB.Borrowed_Date DESC, UBB.Transaction_ID DESC
+        """, (current_user_id,))
+
+        return cursor.fetchall()
+
+    finally:
+        cursor.close()
+
+
 
 
 @app.post("/borrow")
@@ -372,7 +517,7 @@ async def borrow_book(
             LEFT JOIN `Transaction` T
                 ON BS.BOOK_ID = T.BOOK_ID
                 AND T.RETURN_DATE IS NULL
-            WHERE B.ISBN = %s
+           HAVING B.ISBN = %s
             AND T.BOOK_ID IS NULL
             LIMIT 1
         """, (data.isbn,))

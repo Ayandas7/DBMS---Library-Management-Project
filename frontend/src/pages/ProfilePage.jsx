@@ -1,4 +1,5 @@
 import { Link, Navigate } from "react-router-dom";
+import BorrowedBooks from "../components/BorrowedBooks";
 import Header from "../components/Header";
 import "../CSS/Profile.css";
 
@@ -45,6 +46,7 @@ function ProfilePage() {
                         </p>
                     )}
                 </section>
+                <BorrowedBooks />
             </main>
         </div>
     );
