@@ -55,6 +55,8 @@ class User(BaseModel):
 class UserInDB(User):
     hashed_password: str
 
+class BorrowRequest(BaseModel):
+    isbn: str
 
 # Password hashing configuration
 pwd_context = CryptContext(
@@ -308,6 +310,97 @@ async def borrow_books(
         data = cursor.fetchall()
 
         return data
+
+    finally:
+        cursor.close()
+
+@app.get("/names")
+async def get_names(
+    current_user: User = Depends(get_current_active_user)
+):
+    cursor = db.cursor(pymysql.cursors.DictCursor)
+
+    try:
+        cursor.execute("SELECT * FROM Name")
+        data = cursor.fetchall()
+
+        return data
+
+    finally:
+        cursor.close()
+
+
+@app.get("/users/me")
+async def verify_login(
+    current_user: UserInDB = Depends(get_current_user)
+):
+    return {
+        "logged_in": True,
+        "user_id": current_user.id
+    }
+
+
+
+
+@app.post("/borrow")
+async def borrow_book(
+    data: BorrowRequest,
+    verified_user: dict = Depends(verify_login)
+):
+    current_user_id: int = verified_user["user_id"]
+    cursor = db.cursor()
+
+    try:
+        # Check availability
+        cursor.execute("""
+            SELECT AVAILABLE_COPIES
+            FROM BOOK_AVAILABILITY
+            WHERE ISBN = %s
+        """, (data.isbn,))
+
+        result = cursor.fetchone()
+
+        if not result or result[0] <= 0:
+            raise HTTPException(400, "Book is not available.")
+
+        # Find an available BOOK_ID
+        cursor.execute("""
+            SELECT BS.BOOK_ID
+            FROM BOOKS B
+            RIGHT JOIN BOOKS_STOCK BS
+                ON B.ISBN = BS.ISBN
+            LEFT JOIN `Transaction` T
+                ON BS.BOOK_ID = T.BOOK_ID
+                AND T.RETURN_DATE IS NULL
+            WHERE B.ISBN = %s
+            AND T.BOOK_ID IS NULL
+            LIMIT 1
+        """, (data.isbn,))
+
+        book = cursor.fetchone()
+        book_id = book[0]
+
+        # Borrow the book
+        cursor.execute("""
+            INSERT INTO `Transaction`
+                (USER_ID, BOOK_ID, Borrowed_Date, Return_by_date, Return_date)
+            VALUES (%s, %s, CURDATE(), DATE_ADD(CURDATE(), INTERVAL 3 WEEK), NULL)
+        """, (current_user_id, book_id))
+
+        db.commit()
+
+        return {
+            "success": True,
+            "message": "Book borrowed successfully."
+        }
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(500, str(e))
 
     finally:
         cursor.close()

@@ -47,8 +47,20 @@
     opacity: 0;
     pointer-events: none;
     transform: translateY(-4px);
-    transition: opacity 150ms ease, transform 150ms ease, visibility 150ms ease;
+    transition:
+        opacity 250ms ease 200ms,
+        transform 250ms ease 200ms,
+        visibility 0s linear 450ms;
     visibility: hidden;
+}
+
+.account-popover::before {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 8px;
+    content: "";
 }
 
 .account-menu:hover .account-popover,
@@ -56,5 +68,28 @@
     opacity: 1;
     pointer-events: auto;
     transform: translateY(0);
+    transition-delay: 0s;
     visibility: visible;
+}
+
+.account-menu-link,
+.account-menu-signout {
+    display: block;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #075985;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.account-menu-link:hover,
+.account-menu-signout:hover,
+.account-menu-link:focus-visible,
+.account-menu-signout:focus-visible {
+    background: #eaf6fc;
+    outline: none;
 }

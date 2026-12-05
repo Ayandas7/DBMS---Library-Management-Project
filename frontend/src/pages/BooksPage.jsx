@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import BorrowBookButton from "../components/BorrowBookButton";
 import Header from "../components/Header";
 import "../CSS/Books.css";
 
@@ -8,6 +9,7 @@ function BooksPage() {
     const [books, setBooks] = useState([]);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState("");
+    const [userId, setUserId] = useState(null);
     const [query, setQuery] = useState(searchParams.get("q") || "");
     const [category, setCategory] = useState("All categories");
     const [availability, setAvailability] = useState("All");
@@ -15,6 +17,38 @@ function BooksPage() {
 
     useEffect(() => {
         const controller = new AbortController();
+
+        async function verifyLogin() {
+            try {
+                const token = localStorage.getItem("access_token");
+
+                if (!token) {
+                    return;
+                }
+
+                const response = await fetch("http://localhost:8000/users/me", {
+                    method: "GET",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                    signal: controller.signal,
+                });
+
+                if (!response.ok) {
+                    return;
+                }
+
+                const data = await response.json();
+                if (!controller.signal.aborted) {
+                    
+                    setUserId(data.user_id);
+                }
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    console.error("Authentication check failed:", error);
+                }
+            }
+        }
 
         async function loadBooks() {
             try {
@@ -57,9 +91,18 @@ function BooksPage() {
             }
         }
 
+        void verifyLogin();
         loadBooks();
         return () => controller.abort();
     }, []);
+
+    function handleBookBorrowed(isbn) {
+        setBooks((currentBooks) => currentBooks.map((book) =>
+            book.id === isbn
+                ? { ...book, available: Math.max(0, book.available - 1) }
+                : book
+        ));
+    }
 
     const categories = ["All categories", ...new Set(books.map((book) => book.category))];
 
@@ -181,6 +224,13 @@ function BooksPage() {
                                             {book.available ? `${book.available} available` : "Unavailable"}
                                         </span>
                                     </div>
+                                    <BorrowBookButton
+                                        isbn={book.id}
+                                        title={book.title}
+                                        available={book.available}
+                                        userId={userId}
+                                        onBorrowed={handleBookBorrowed}
+                                    />
                                 </div>
                             </article>
                         ))}

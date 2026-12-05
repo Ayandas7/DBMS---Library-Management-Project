@@ -217,6 +217,52 @@
     font-weight: 700;
 }
 
+.book-borrow-button {
+    min-height: 36px;
+    margin-top: 12px;
+    border: 0;
+    border-radius: 5px;
+    background: #075985;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.book-borrow-button:hover:not(:disabled),
+.book-borrow-button:focus-visible:not(:disabled) {
+    background: #06486b;
+}
+
+.book-borrow-button:focus-visible {
+    outline: 2px solid #075985;
+    outline-offset: 2px;
+}
+
+.book-borrow-button:disabled {
+    background: #aab6bc;
+    cursor: not-allowed;
+}
+
+.book-borrow-feedback {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.book-borrow-feedback-error {
+    color: #a55b4a;
+}
+
+.book-borrow-feedback-success {
+    color: #23825d;
+}
+
+.book-borrow-feedback a {
+    color: #075985;
+    font-weight: 700;
+}
+
 .books-empty {
     padding: 64px 24px;
     border: 1px dashed #ccd6da;
