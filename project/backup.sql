@@ -225,6 +225,9 @@ CREATE TABLE `USERS` (
 LOCK TABLES `USERS` WRITE;
 /*!40000 ALTER TABLE `USERS` DISABLE KEYS */;
 INSERT INTO `USERS` VALUES (2019234,'Adnan','Karim','Ahmed','hashed_pass_15','2019-08-09'),(2020092,'Faria',NULL,'Sultana','hashed_pass_14','2020-12-20'),(2020178,'Mahin','Islam','Rafi','hashed_pass_13','2020-03-16'),(2021193,'Sumaiya','Akter','Khan','hashed_pass_11','2021-07-30'),(2021345,'Imran',NULL,'Hossain','hashed_pass_12','2021-10-05'),(2022076,'Tanjim','Rahman','Siddique','hashed_pass_10','2022-02-14'),(2022184,'Mehedi',NULL,'Hasan','hashed_pass_09','2022-06-19'),(2023156,'Arif','Hossain','Sarker','hashed_pass_07','2023-04-11'),(2023289,'Nabila','Tasnim','Ahmed','hashed_pass_08','2023-11-25'),(2024115,'Farhan','Mahmud','Chowdhury','hashed_pass_05','2024-01-08'),(2024298,'Sadia',NULL,'Islam','hashed_pass_06','2024-09-17'),(2024394,'Shikdar Sabab','Al','Ahsan','$2b$12$cIGypHp/AAjd/4KLdCXOsOT6HoFo8cDmr3$2b$12$cIGypHp/AAjd/4KLdCXOsOT6HoFo8cDmr3L3/tuUxRwQwtdqgRhBiL3/tuUxRwQwtdqgRhBi','2024-10-15'),(2025123,'Nusrat','Jahan','Akter','hashed_pass_03','2025-03-21'),(2025187,'Tanvir',NULL,'Rahman','hashed_pass_04','2025-05-12'),(2026239,'Rahim','Ahmed','Khan','hashed_pass_01','2026-01-15'),(2026240,'Sabbir',NULL,'Hossain','hashed_pass_02','2026-02-10');
+UPDATE `USERS`
+SET `Password` = '$2b$12$cIGypHp/AAjd/4KLdCXOsOT6HoFo8cDmr3L3/tuUxRwQwtdqgRhBi'
+WHERE `USER_ID` IN (2019234,2020092,2020178,2021193,2021345,2022076,2022184,2023156,2023289,2024115,2024298,2024394,2025123,2025187,2026239,2026240);
 /*!40000 ALTER TABLE `USERS` ENABLE KEYS */;
 UNLOCK TABLES;
 
