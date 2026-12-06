@@ -1,146 +1,156 @@
-# Group 3: Library Management System
+# Group 3 — Library Management System
 
-> **Project / course details to complete:** replace the bracketed fields below with your group's confirmed information.
+> **Before submitting:** Replace the bracketed fields with confirmed project details. Add your own screenshots, query outputs, and report links where indicated.
 
-| Detail | Information |
+## Group information
+
+| Item | Details |
 |---|---|
-| Course / section | [Enter course and section] |
+| Course and section | [Enter course and section] |
 | Instructor | [Enter instructor name] |
-| Group members and student IDs | [Enter member names and IDs] |
+| Group members and student IDs | [Enter each member and ID] |
 | Submission date | [Enter date] |
 
-## Project overview
+## Introduction
 
-The Library Management System organizes a library's catalogue and supports day-to-day lending. The database tracks books, authors, publishers, individual copies, members, and borrowing transactions. A web application built with React and FastAPI provides book browsing, member login, borrowing, returns, and member borrowing-history screens.
+The Library Management System is a relational database project for organizing library books and supporting lending activities. It records authors, publishers, book titles, physical copies, members, and borrowing transactions. A web application provides a user interface for browsing books, signing in, borrowing available copies, returning books, and viewing borrowing information.
 
 ### Objectives
 
-- Organize book, author, publisher, copy, and member data in a relational database.
-- Record borrowing and return activity for individual copies.
-- Show book availability and member borrowing history.
-- Identify overdue loans and calculate an outstanding late fee.
-- Provide a web interface for common member operations.
+- Organize catalogue, publisher, author, member, copy, and loan data in MySQL.
+- Track the availability of individual copies.
+- Record borrow and return dates.
+- Support member borrowing histories and overdue-loan information.
+- Demonstrate relational database concepts, SQL queries, views, indexes, and transactions.
 
 ## Functional requirements
 
-The project is intended to support:
+The database and application are intended to support:
 
-1. Book details, including ISBN, title, category/genre, and publication year.
-2. Author and publisher records.
-3. Library member records.
-4. Individual copies and their availability.
-5. Borrowing transactions and return dates.
-6. Overdue-loan and fine information.
-7. Currently borrowed books for a member.
-8. Frequently borrowed books.
-9. Member-wise borrowing histories.
+1. Storing book title, ISBN, genre/category, publication year, and publisher.
+2. Maintaining author, publisher, and member records.
+3. Tracking individual physical copies.
+4. Recording book loans, due dates, and returns.
+5. Showing available copies and books currently borrowed by a member.
+6. Calculating late fees for overdue active loans.
+7. Showing member-wise borrowing histories.
+8. Identifying frequently borrowed books.
 
-**Confirm before submission:** [List any requirements that are not yet implemented or demonstrated.]
+**Implementation status / limitations:** [Note any requested requirements not yet implemented or demonstrated.]
 
 ## Database design
 
 ### ER diagram
 
-The diagram below reflects the relationships represented by the current SQL schema. Update it if the schema changes.
+The diagram summarizes the relationships reflected in the current SQL schema. Update it if your final schema differs.
 
 ```mermaid
 erDiagram
     PUBLISHER ||--o{ BOOKS : publishes
     BOOKS ||--o{ BOOKS_STOCK : has_copies
-    BOOKS ||--o{ BOOK_AUTHOR : credited_in
+    BOOKS ||--o{ BOOK_AUTHOR : linked_to
     AUTHOR ||--o{ BOOK_AUTHOR : writes
     BOOKS_STOCK ||--o{ Transaction : loaned_in
     USERS ||--o{ Transaction : borrows
 ```
 
+**Final ER diagram / image:** [Insert image or link to the diagram]
+
 ### Relational schema
 
-| Relation | Primary key | Foreign keys / purpose |
+| Table | Primary key | Foreign-key relationship and purpose |
 |---|---|---|
 | `PUBLISHER` | `PUBLISHER_ID` | Publisher details |
 | `AUTHOR` | `AUTHOR_ID` | Author details |
 | `BOOKS` | `ISBN` | `PUBLISHER_ID` references `PUBLISHER`; catalogue details |
-| `BOOK_AUTHOR` | (`ISBN`, `Author_ID`) | Joins books and authors; supports multiple authors per book |
-| `BOOKS_STOCK` | `BOOK_ID` | `ISBN` references `BOOKS`; one row per physical copy |
+| `BOOK_AUTHOR` | (`ISBN`, `Author_ID`) | Junction table linking books and authors |
+| `BOOKS_STOCK` | `BOOK_ID` | `ISBN` references `BOOKS`; each row represents a physical copy |
 | `USERS` | `USER_ID` | Library member details |
-| `Transaction` | `Transaction_ID` | `BOOK_ID` references `BOOKS_STOCK`; `USER_ID` references `USERS`; loan and return dates |
+| `Transaction` | `Transaction_ID` | `BOOK_ID` references `BOOKS_STOCK`; `USER_ID` references `USERS`; loan dates and return date |
 
-### Keys and normalization
+### Primary keys and foreign keys
 
-- Primary keys uniquely identify rows. `BOOK_AUTHOR` uses a composite primary key so the same author-book pair cannot be recorded twice.
-- Foreign keys link related records and help prevent orphaned books, copies, authors, or transactions.
-- The design separates publishers, authors, books, members, physical copies, and loans into relations. The `BOOK_AUTHOR` junction relation resolves the many-to-many relationship between books and authors.
-- **1NF:** Attributes are stored as individual values; author-book links are represented as separate rows rather than a list in a book field.
-- **2NF:** In `BOOK_AUTHOR`, the author/book association depends on the complete composite key. Other relations use single-column primary keys.
-- **3NF:** Descriptive attributes are stored with their corresponding entity (for example, publisher details in `PUBLISHER` rather than repeated per book), avoiding transitive dependencies in the intended design.
-- **Normalization notes / exceptions to discuss:** [Record any known denormalized fields or schema changes here.]
+Primary keys uniquely identify records: for example, `ISBN` identifies a book title and `BOOK_ID` identifies a physical copy. `BOOK_AUTHOR` has a composite key (`ISBN`, `Author_ID`) to identify each book-author pairing. Foreign keys connect related records and help prevent transactions from referencing a nonexistent member or copy.
+
+### Normalization through 3NF
+
+- **1NF:** Each column stores a value, and repeated author-book associations are stored as individual `BOOK_AUTHOR` rows.
+- **2NF:** The non-key data in the junction relation depends on its complete composite key; the other listed relations use single-column primary keys.
+- **3NF:** Entity details are kept with their respective entities—for example, publisher details are in `PUBLISHER`, while books refer to the publisher by key.
+
+**Normalization notes for the final schema:** [Add any exceptions or changes made during implementation.]
 
 ## Implementation
 
-### Technology
+### Technology stack
 
-- Database: MySQL 8.4
-- API: Python, FastAPI, and PyMySQL
-- Frontend: React, Vite, and React Router
-- Local orchestration: Docker Compose
+- MySQL 8.4
+- Python and FastAPI backend
+- React, Vite, and React Router frontend
+- Docker Compose for local services
 
-### Repository structure
+### Project files
 
 ```text
 project/
-├── backup.sql                 # MySQL schema, sample data, and views
-├── docker-compose.yml         # MySQL, API, and frontend services
+├── backup.sql
+├── docker-compose.yml
 ├── backend/
-│   ├── main.py                # FastAPI endpoints
+│   ├── main.py
 │   └── requirements.txt
 └── frontend/
     ├── package.json
     └── src/
 ```
 
-### Run locally with Docker
+### Run the project
 
-Prerequisites: [Docker Desktop](https://www.docker.com/products/docker-desktop/) with Docker Compose enabled.
+Prerequisites: Docker Desktop with Docker Compose enabled.
 
-1. Open a terminal in the `project` directory.
-2. Start the services:
+1. Open a terminal in the `project` folder.
+2. Build and start the services:
 
    ```sh
    docker compose up --build -d
    ```
 
-3. Import the sample schema and data into the newly created database. In Command Prompt:
+3. Import the sample schema and data into the database. In Windows Command Prompt:
 
    ```cmd
    docker compose exec -T mysql mysql -uroot -proot123 library_management < backup.sql
    ```
 
-   From PowerShell, prefix that command with `cmd /c`.
+   In PowerShell, run the same command through Command Prompt:
 
-   The database service creates an empty `library_management` database; the SQL dump is imported separately. The import is intended for a fresh database and contains `DROP TABLE` statements.
+   ```powershell
+   cmd /c "docker compose exec -T mysql mysql -uroot -proot123 library_management < backup.sql"
+   ```
 
-4. Open the application and API:
+   The SQL dump contains `DROP TABLE` statements, so use this import only when you intend to recreate the sample database. The MySQL service creates the database, but the schema and sample data need to be imported separately.
 
-   - Web app: <http://localhost:8081>
-   - FastAPI interactive documentation: <http://localhost:8000/docs>
-   - MySQL from the host: `127.0.0.1:3307`
+4. Visit:
+   - Web application: <http://localhost:8081>
+   - FastAPI documentation: <http://localhost:8000/docs>
+   - MySQL host port: `127.0.0.1:3307`
 
-To stop the services, run `docker compose down`. To remove the database volume and its stored data, run `docker compose down -v` **only if you intentionally want to erase the local database**.
+Stop the services with `docker compose down`. The named MySQL volume keeps database data between restarts. `docker compose down -v` removes that volume and its data.
 
-> **Local demo credentials:** The Compose file contains development database credentials. Do not use these credentials or the current authentication secret in a public or production deployment. Member login credentials for the sample data: [Confirm and enter the demo member ID/password, or state how to create a test account.]
+**Demo login:** [Enter verified sample member ID and password, or describe how to create a demo account.]
 
-### Database objects and operations
+> The credentials and authentication configuration in the source are for local development only. Replace them with secure configuration before deploying or sharing a public instance.
 
-- **Views:** `BOOK_AVAILABILITY` reports available copies; `USER_BORROWED_BOOKS` provides member loan data and a calculated `LATE_FEE`.
-- **Fine calculation in the current view:** the view uses 20 per overdue day for an active loan and returns 0 for returned loans. [Confirm currency and whether returned late loans should retain a fine.]
-- **Indexes:** primary-key, unique, and foreign-key declarations in the table definitions create indexes used for identifying rows and joins. [Add any separately created indexes here, if applicable.]
-- **Transactions:** the API commits borrow/return changes and rolls back when those operations fail. [Add the SQL transaction demonstration/query used in the report.]
+## Views, indexes, and transactions
+
+- **`BOOK_AVAILABILITY`:** Provides book ISBN, title, and available-copy count.
+- **`USER_BORROWED_BOOKS`:** Provides loan information and a calculated `LATE_FEE`. In the current view, an active loan accrues 20 per overdue day, while a returned loan shows 0. [Confirm currency and whether returned overdue loans should retain a fine.]
+- **Indexes:** Primary-key, unique, and foreign-key definitions are present in the SQL schema. [Document any additional standalone indexes and their purpose.]
+- **Transactions:** The API commits borrow/return updates and rolls them back when an operation fails. [Add the SQL transaction demonstration required for your presentation, if separate.]
 
 ## Example SQL queries
 
-Run these in a MySQL client after importing `backup.sql`.
+Run these in MySQL after importing `backup.sql`.
 
-**Currently available copies**
+### Available copies
 
 ```sql
 SELECT ISBN, TITLE, AVAILABLE_COPIES
@@ -148,7 +158,7 @@ FROM BOOK_AVAILABILITY
 ORDER BY TITLE;
 ```
 
-**Current loans and outstanding late fees for one member**
+### Current loans and late fees for a member
 
 ```sql
 SELECT USER_ID, Transaction_ID, BOOK_ID, Borrowed_Date,
@@ -158,9 +168,9 @@ WHERE USER_ID = 2024394
   AND Return_date IS NULL;
 ```
 
-`2024394` is a sample member ID from the dump; replace it with another `USER_ID` to inspect a different member.
+`2024394` is a sample member ID in the dump. Replace it with a different `USER_ID` to query another member.
 
-**Most frequently borrowed books**
+### Most frequently borrowed books
 
 ```sql
 SELECT B.ISBN, B.Title, COUNT(T.Transaction_ID) AS borrow_count
@@ -171,7 +181,7 @@ GROUP BY B.ISBN, B.Title
 ORDER BY borrow_count DESC, B.Title;
 ```
 
-**Member borrowing history**
+### Borrowing history for a member
 
 ```sql
 SELECT U.USER_ID, U.First_Name, U.Last_Name, B.Title,
@@ -184,38 +194,44 @@ WHERE U.USER_ID = 2024394
 ORDER BY T.Borrowed_Date DESC;
 ```
 
-### Query output and screenshots
+### Overdue active loans
 
-Paste verified output from your database run and add screenshots before submission; results depend on the imported data and query date.
+```sql
+SELECT USER_ID, Transaction_ID, BOOK_ID, Return_by_date, LATE_FEE
+FROM USER_BORROWED_BOOKS
+WHERE Return_date IS NULL
+  AND Return_by_date < CURDATE()
+ORDER BY Return_by_date;
+```
 
-| Operation | Output / screenshot |
+## Query outputs and screenshots
+
+Add real outputs from your database run and screenshots from your demonstration. The exact results depend on the imported data and the date the queries are run.
+
+| Operation | Output or screenshot |
 |---|---|
-| Book availability | [Paste result or link screenshot] |
-| Current loans and late fees | [Paste result or link screenshot] |
-| Most frequently borrowed books | [Paste result or link screenshot] |
-| Member borrowing history | [Paste result or link screenshot] |
-| Borrow / return transaction | [Paste result or link screenshot] |
-| Index or query-plan demonstration | [Paste result or link screenshot] |
+| Book availability | [Paste output or add screenshot] |
+| Member current loans and late fees | [Paste output or add screenshot] |
+| Most frequently borrowed books | [Paste output or add screenshot] |
+| Member borrowing history | [Paste output or add screenshot] |
+| Borrowing and returning a copy | [Paste output or add screenshot] |
+| View, index, or transaction demonstration | [Paste output or add screenshot] |
 
 ## Project report checklist
 
 - [ ] Project title and group information
 - [ ] Introduction, overview, and objectives
 - [ ] Functional requirements
-- [ ] ER diagram and relational schema
-- [ ] Primary-key and foreign-key explanations
-- [ ] Normalization through 3NF
+- [ ] ER diagram
+- [ ] Relational schema
+- [ ] Primary-key and foreign-key explanation
+- [ ] Normalization up to 3NF
 - [ ] Database implementation details
 - [ ] SQL queries with verified outputs
-- [ ] Views, indexes, and transaction explanation
+- [ ] Views, indexes, and transactions
 - [ ] Screenshots of important database operations
 - [ ] Conclusion
 
-**Conclusion:** [Write a short summary of the completed system, outcomes, limitations, and possible future improvements.]
+## Conclusion
 
-## Notes to complete
-
-- [Confirm group names, IDs, course/section, instructor, and submission date.]
-- [Confirm final ER diagram and whether it is also included in the report.]
-- [Confirm demo credentials and replace any insecure development-only values before sharing the project.]
-- [Add actual query outputs, screenshots, and any implementation gaps.]
+[Summarize what the group implemented, how it meets the project objectives, any limitations, and possible future improvements.]
