@@ -7,7 +7,7 @@
 | Item | Details |
 |---|---|
 | Course and section | [DataBase Management System] |
-| Instructor | [Enter instructor name] |
+| Instructor | [MD Al Amin] |
 | Group members and student IDs | [Enter each member and ID] |
 | Submission date | [Enter date] |
 
