@@ -8,7 +8,7 @@
 |---|---|
 | Course and section | [DataBase Management System] |
 | Instructor | [MD Al Amin] |
-| Group members and student IDs | [Enter each member and ID] |
+| Group members and student IDs | [2024394] |
 | Submission date | [Enter date] |
 
 ## Introduction
