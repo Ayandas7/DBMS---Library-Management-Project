@@ -6,7 +6,7 @@
 
 | Item | Details |
 |---|---|
-| Course and section | [Enter course and section] |
+| Course and section | [DataBase Management System] |
 | Instructor | [Enter instructor name] |
 | Group members and student IDs | [Enter each member and ID] |
 | Submission date | [Enter date] |
